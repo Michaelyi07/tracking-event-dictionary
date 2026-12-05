@@ -6,6 +6,23 @@ and a JSON Schema (draft-07) for server-side validation. Personal-information
 field names are blocked before generation. All data is fictional; no real
 person, enterprise, or client name appears anywhere.
 
+## Note on commit provenance (post-delivery CI fix)
+
+The delivery body anchors commit `b7f6885` (submission-time). After submission,
+the platform CI (`tracking-dictionary-ci`) exposed a Python 3.11
+incompatibility on that commit: an f-string expression in `generate.py`
+contained a backslash, which is only legal from Python 3.12 (PEP 701). The
+order's technical convention specifies Python 3.11+, so this was fixed in
+commit `ff28ca8` (backslash moved out of the f-string expression; generator
+behavior and generated artifacts are byte-identical), and the fix is recorded
+in `verification_log.md` (HEAD `ada83b1`).
+
+If you check out `b7f6885` exactly, you will see the failing CI run for that
+SHA; checking out the branch head gives the fixed version with all CI runs
+green. Verified after the fix: 60 pytest tests pass, `verify_gates.py` all
+gates pass, `generate.py --check` confirms artifacts unchanged, and CI runs
+on Python 3.11 pass (run 47575803391 and later).
+
 ## What is inside
 
 | Path | Content |
