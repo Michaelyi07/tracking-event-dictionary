@@ -69,7 +69,9 @@ def render_markdown(doc: dict[str, Any]) -> str:
             continue
         lines += ["| Field | Type | Required | Description |", "|---|---|---|---|"]
         for p in ev["props"]:
-            lines.append(f"| {p['field']} | {p['type']} | {'yes' if p['required'] else 'no'} | {p['description'].replace('|', '\\|')} |")
+            req = "yes" if p["required"] else "no"
+            desc = p["description"].replace("|", "\\|")
+            lines.append(f"| {p['field']} | {p['type']} | {req} | {desc} |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
