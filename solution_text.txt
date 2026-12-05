@@ -24,7 +24,7 @@ Commit: @HEAD7@ (full SHA @HEAD@).
 
 AC1 「The dictionary contains 13 events, and each event has a props Schema」
 Implementation: track/event_dictionary.yaml holds exactly 13 named core events (app_launch, page_view, auth_success, auth_apply, resource_view, resource_publish, connect_request, event_view, event_register, event_checkin, faq_ask, faq_feedback, share). Each event carries a `props` list; every prop has field/type/required/description. Events with no props use `props: []` (valid empty schema). `test_ac1_every_event_has_nine_required_fields` asserts all 9 dictionary fields on all 13 events.
-Tests: test_ac1_thirteen_events_each_with_props_schema, test_ac1_every_event_has_nine_required_fields, test_golden_13_events_and_exact_props. Exact props asserted: resource_view(item_id,from), faq_ask(question_len,hit_faq), share(page,target_type,target_id), etc.
+Tests: test_ac1_thirteen_events_each_with_props_schema, test_ac1_every_event_has_nine_required_fields, test_golden_13_events_and_exact_props. Exact props asserted for all 13 events (verbatim from the order): app_launch(); page_view(); auth_success(); auth_apply(); resource_view(item_id, from); resource_publish(item_id, kind); connect_request(item_id); event_view(event_id); event_register(event_id, signup_state); event_checkin(event_id, method); faq_ask(question_len, hit_faq); faq_feedback(answer_id, useful); share(page, target_type, target_id). The first four events have no props, matching the order.
 Real output (verify_gates.py):
 [PASS] AC1 字典包含 13 个事件，每个事件有 props Schema
        2 passed in 0.11s

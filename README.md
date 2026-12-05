@@ -12,7 +12,7 @@ person, enterprise, or client name appears anywhere.
 |---|---|
 | `track/event_dictionary.yaml` | Single source of truth: 13 events, each with name/description/trigger_timing/page_location/auto_collected/props schema/owner/reviewer/version/status |
 | `generate.py` | Generator: validates the YAML then emits three artifacts; `--check` mode detects drift |
-| `src/yaml_lite.py` | Strict, standard-library YAML subset parser (no third-party SDK) |
+| `src/yaml_lite.py` | Strict, standard-library YAML subset parser. Deliberately chosen over PyYAML: zero runtime dependencies, no network egress, deterministic parse of the dictionary's block mapping/list/scalar subset. Unsupported YAML constructs raise `ValueError` rather than being silently misparsed; 60 tests cover the parsed result. |
 | `src/validator.py` | Field completeness, golden 13-event diff, personal-info blacklist, review/version rules |
 | `docs/event_dictionary.md` | Generated Markdown documentation |
 | `types/event_dictionary.d.ts` | Generated TypeScript types (event-name union + per-event props interfaces + event map) |
