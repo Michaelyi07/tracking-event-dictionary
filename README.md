@@ -51,9 +51,11 @@ No third-party SDK and no overseas egress is introduced.
 - "Each event has a props schema" is satisfied even for events with no
   properties: `props: []` is a valid empty schema, and every prop entry carries
   field / type / required / description.
-- Adding or modifying an event requires a data-administrator `reviewer` value
-  and a strictly increasing integer `version`; a status flip also bumps the
-  version. The check is implemented in `validate_dictionary(..., previous=...)`.
+- The first batch is fixed at the 13 named core events; adding any other name
+  is rejected by the golden-list check. Modifying an existing event requires a
+  data-administrator `reviewer` value and a strictly increasing integer
+  `version`; a status flip also bumps the version. The check is implemented in
+  `validate_dictionary(..., previous=...)`, exposed via `generate.py --previous`.
 - Generation is deterministic: event order follows the YAML, JSON keys are
   sorted, and all outputs end with a single newline. `--check` compares in
   memory against committed files rather than writing.
@@ -72,7 +74,7 @@ No runtime dependencies; pytest and TypeScript are dev-only.
 python generate.py              # regenerate docs/, types/, schema/
 python generate.py --check      # verify committed artifacts are current
 npm install                     # installs typescript@5.6.3 locally (dev-only; use --registry=https://registry.npmmirror.com if needed)
-python -m pytest tests/ -q       # 35 passed, including real tsc compile checks
+python -m pytest tests/ -q       # 50 passed, including real tsc compile checks
 python verify_gates.py
 ```
 
