@@ -168,6 +168,15 @@ def test_ac3_blacklist_non_snake_variants_detected(field):
     assert blacklist_hit(field) is not None, f"{field} not blocked"
 
 
+@pytest.mark.parametrize("field", [
+    "item_id", "event_id", "answer_id", "target_id", "page", "from",
+    "question_len", "hit_faq", "signup_state", "target_type",
+])
+def test_ac3_legitimate_core_fields_not_false_positive(field):
+    """No false positives on the exact fields the order requires."""
+    assert blacklist_hit(field) is None, f"false positive on {field}"
+
+
 def test_ac3_search_keyword_explicitly_allowed():
     doc = copy.deepcopy(DOC)
     ev = doc["events"][0]

@@ -56,19 +56,66 @@ def normalize_field(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
 
+# Modifiers that legitimately extend a blacklist token (phone_number,
+# id_card_no, email_address). A token followed/preceded by any other text
+# (e.g. "username") is NOT treated as a hit.
+_TOKEN_MODIFIERS = frozenset({
+    "no", "num", "number", "id", "card", "addr", "address", "mail",
+    "value", "code", "text", "str", "string", "info", "data",
+})
+
+
+def _segment_hits_token(segment: str) -> str | None:
+    """Match a single snake_case segment against blacklist tokens.
+
+    True hits: segment == token, or token + modifier words
+    (phone_number -> phone+number, idnumber -> id+number).
+    False: token embedded as part of a larger unrelated word (username).
+    """
+    if segment in EXPLICIT_ALLOWLIST:
+        return None
+    if segment in PERSONAL_INFO_BLACKLIST:
+        return segment
+    for token in PERSONAL_INFO_BLACKLIST:
+        if not segment.startswith(token):
+            continue
+        tail = segment[len(token):]
+        # Split the tail into recognizable modifier words (idnumber -> id+number).
+        rest = tail
+        while rest:
+            # Longest modifier first: "number" must win over "no".
+            found = next((m for m in sorted(_TOKEN_MODIFIERS, key=len, reverse=True)
+                          if rest.startswith(m)), None)
+            if found is None:
+                break
+            rest = rest[len(found):]
+        if not rest:
+            return token
+    return None
+
+
 def blacklist_hit(field_name: str) -> str | None:
     """Return the matched personal-info token, or None.
 
-    Substring matching over the normalized name catches variants such as
-    phone_number, customer_name, email_address and id-card-no, which exact
-    matching lets through. Explicitly allowlisted fields are exempt.
+    Token matching is done segment-by-segment (snake_case word boundaries),
+    so variants like phone_number / customer_name / email_address / id-card-no
+    are caught while legitimate ids (item_id, event_id) and unrelated words
+    (username) are not falsely blocked.
     """
-    norm = normalize_field(field_name)
-    if norm in EXPLICIT_ALLOWLIST:
+    if normalize_field(field_name) in EXPLICIT_ALLOWLIST:
         return None
-    for token in PERSONAL_INFO_BLACKLIST:
-        if token in norm:
-            return token
+    raw = str(field_name).lower()
+    segments = [normalize_field(seg) for seg in re.split(r"[^a-z0-9]+", raw) if seg]
+    for seg in segments:
+        hit = _segment_hits_token(seg)
+        if hit:
+            return hit
+    # Also catch concatenated variants such as id_card_no -> idcardno by
+    # checking adjacent segment joins.
+    for i in range(len(segments) - 1):
+        hit = _segment_hits_token(segments[i] + segments[i + 1])
+        if hit:
+            return hit
     return None
 
 

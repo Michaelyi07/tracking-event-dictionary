@@ -32,6 +32,7 @@ GATES = [
         "test_ac3_blacklist_normalization",
         "test_ac3_blacklist_variants_rejected",
         "test_ac3_blacklist_non_snake_variants_detected",
+        "test_ac3_legitimate_core_fields_not_false_positive",
         "test_ac3_search_keyword_explicitly_allowed",
     ]),
     ("EXTRA golden/审核版本/JSON Schema/确定性/隐私", [
