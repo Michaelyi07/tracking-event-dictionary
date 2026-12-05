@@ -1,0 +1,74 @@
+Solution — Tracking Event Dictionary and Property Schema (13 Core Events)
+
+Public repo (anonymously retrievable, contains every file named below):
+https://github.com/Michaelyi07/tracking-event-dictionary
+Commit: @HEAD7@ (full SHA @HEAD@).
+
+## Deliverables (all in the public repo)
+
+| File | Content |
+|---|---|
+| `track/event_dictionary.yaml` | Single source of truth: 13 core events, each with name/description/trigger_timing/page_location/auto_collected/props schema/owner/reviewer/version/status |
+| `generate.py` | Validates YAML and generates 3 artifacts; `--check` compares in memory |
+| `src/yaml_lite.py` | Strict standard-library YAML subset parser (no third-party SDK) |
+| `src/validator.py` | 9-field completeness, golden 13 events + exact props, personal-info blacklist, review/version monotonic |
+| `docs/event_dictionary.md` | Generated Markdown documentation |
+| `types/event_dictionary.d.ts` | Generated TypeScript types: event-name union, per-event props interfaces, event map |
+| `schema/event_dictionary.schema.json` | Generated JSON Schema draft-07 for server-side validation |
+| `tests/test_event_dictionary.py` | AC + commitment tests, including real tsc compile checks |
+| `.github/workflows/ci.yml` | CI: tests, regenerate, git diff empty |
+| `README.md` | Run instructions, integration points, design notes |
+| `package.json` | Dev-only typescript@5.6.3 for compile-time type tests |
+
+## Acceptance criteria — verbatim requirement -> implementation -> real output
+
+AC1 「The dictionary contains 13 events, and each event has a props Schema」
+Implementation: track/event_dictionary.yaml holds exactly 13 named core events (app_launch, page_view, auth_success, auth_apply, resource_view, resource_publish, connect_request, event_view, event_register, event_checkin, faq_ask, faq_feedback, share). Each event carries a `props` list; every prop has field/type/required/description. Events with no props use `props: []` (valid empty schema). `test_ac1_every_event_has_nine_required_fields` asserts all 9 dictionary fields on all 13 events.
+Tests: test_ac1_thirteen_events_each_with_props_schema, test_ac1_every_event_has_nine_required_fields, test_golden_13_events_and_exact_props. Exact props asserted: resource_view(item_id,from), faq_ask(question_len,hit_faq), share(page,target_type,target_id), etc.
+Real output (verify_gates.py):
+[PASS] AC1 字典包含 13 个事件，每个事件有 props Schema
+       2 passed in 0.09s
+
+AC2 「The generation script outputs Markdown and .d.ts files, and the generated results in CI are consistent with the files in the repository」
+Implementation: generate.py emits docs/event_dictionary.md, types/event_dictionary.d.ts and schema/event_dictionary.schema.json deterministically from the YAML. `generate.py --check` compares generated content in memory against committed files; CI workflow re-runs generation and asserts git diff is empty on docs/, types/, schema/. A reverse test corrupts a committed artifact in a temp copy and asserts --check exits 1, proving the check is not a stub.
+Tests: test_ac2_generator_outputs_markdown_and_dts, test_ac2_ci_generated_results_match_repo_files, test_ac2_generator_check_mode_exit_zero, test_ac2_drift_detected_when_artifact_stale.
+Real output (verify_gates.py):
+[PASS] AC2 生成脚本输出 Markdown 和 .d.ts 文件，CI 生成结果与仓库一致
+       4 passed in 2.26s
+
+AC3 「The generation script throws an error when a field name matches the personal information blacklist (test)」
+Implementation: src/validator.py normalizes field names (lowercase, strip non-alphanumerics) and rejects phone/mobile/id_number/id_card/name/real_name/email/address/passport/bank_account and variants. Injecting a `phone` prop into a test YAML makes generate.py exit non-zero with `app_launch.props[0]: PERSONAL_INFO_BLACKLIST hit`. `search_keyword` is explicitly allowlisted. 21 parametrized tests cover the full blacklist.
+Tests: test_ac3_blacklist_rejects_injected_personal_field, test_ac3_blacklist_normalization (22 cases), test_ac3_search_keyword_explicitly_allowed.
+Real output (verify_gates.py):
+[PASS] AC3 字段名命中个人信息黑名单时生成脚本报错（测试）
+       21 passed in 1.53s
+
+## Verification record (real commands, raw outputs)
+
+Environment: Windows; Python 3.13.14; pytest 9.2.0; Node 22.23.4; TypeScript compiler 5.6.3 (version printed by tsc --version). Runtime dependencies: none; dev-only pytest + typescript. Run at 2026-12-05T14:48:37Z.
+
+$ python -m pytest tests/ -q
+...................................                                      [100%]
+35 passed in 8.70s
+
+$ python verify_gates.py
+[PASS] AC1 字典包含 13 个事件，每个事件有 props Schema
+       2 passed in 0.09s
+[PASS] AC2 生成脚本输出 Markdown 和 .d.ts 文件，CI 生成结果与仓库一致
+       4 passed in 2.26s
+[PASS] AC3 字段名命中个人信息黑名单时生成脚本报错（测试）
+       21 passed in 1.53s
+[PASS] EXTRA golden/审核版本/JSON Schema/确定性/隐私
+       8 passed in 6.10s
+============================================================
+ALL GATES: PASS
+
+$ node node_modules/typescript/bin/tsc --version
+Version 5.6.3
+
+TypeScript compile tests (35 passed includes both): a correctly typed
+TrackingEvent<"faq_ask"> sample compiles with --noEmit --strict (test_tsc_positive_compile_ok); a wrong-typed `question_len: "wrong"` sample is rejected with TS2322 "Type 'string' is not assignable to type 'number'" (test_tsc_negative_type_check). Both run the real local compiler from package.json — no skip, no fallback.
+
+## Scope and boundaries
+
+Included: 13-event dictionary with props schemas, deterministic generator for Markdown/.d.ts/JSON Schema, review+version monotonic rule, blacklist validation, tests (including real tsc compile checks), CI drift check, README. S3-MINI page locations are documented fictional stubs (order explicitly permits stubs); swap points are in README. Excluded: SDK runtime, server ingestion, real S3-MINI, third-party analytics SDK or fees, other tracking tickets. One revision included. Only fictional data; no client name or real personal/enterprise information.

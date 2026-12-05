@@ -1,0 +1,232 @@
+# Tracking Event Dictionary — first batch of 13 core events.
+# Single source of truth. All data fictional; no real person or enterprise info.
+# Adding/modifying an event requires data-administrator review and a version bump.
+schema_version: "1.0"
+dictionary_owner: "data-steward-fict-01"
+events:
+  - name: app_launch
+    description: "小程序启动完成，首屏框架加载就绪时上报"
+    trigger_timing: "App.onLaunch 完成且首屏渲染就绪"
+    page_location: "app"
+    auto_collected: true
+    props:
+      - field: launch_source
+        type: string
+        required: false
+        description: "启动来源标识（虚构渠道码），不含个人信息"
+    owner: "trk-fict-owner-a"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: page_view
+    description: "用户浏览一个页面时上报"
+    trigger_timing: "页面 onShow 触发且页面可见"
+    page_location: "mini-program:any"
+    auto_collected: true
+    props:
+      - field: page
+        type: string
+        required: true
+        description: "页面路径，如 pages/home/index"
+      - field: from
+        type: string
+        required: false
+        description: "来源页面路径；允许 page 或 from 携带搜索关键词"
+    owner: "trk-fict-owner-a"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: auth_success
+    description: "用户授权登录成功时上报"
+    trigger_timing: "授权回调成功并返回有效会话"
+    page_location: "mini-program:auth"
+    auto_collected: false
+    props: []
+    owner: "trk-fict-owner-b"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: auth_apply
+    description: "用户提交加入会员申请时上报"
+    trigger_timing: "申请表单校验通过并提交"
+    page_location: "mini-program:apply"
+    auto_collected: false
+    props:
+      - field: apply_channel
+        type: string
+        required: false
+        description: "申请渠道标识（虚构码）"
+    owner: "trk-fict-owner-b"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: resource_view
+    description: "用户查看一条资源详情时上报"
+    trigger_timing: "资源详情页 onShow 且 item_id 有效"
+    page_location: "mini-program:resource-detail"
+    auto_collected: false
+    props:
+      - field: item_id
+        type: string
+        required: true
+        description: "资源条目 ID（虚构）"
+      - field: from
+        type: string
+        required: false
+        description: "进入来源（列表/搜索结果等）"
+    owner: "trk-fict-owner-c"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: resource_publish
+    description: "用户发布一条资源成功时上报"
+    trigger_timing: "发布接口返回成功"
+    page_location: "mini-program:resource-publish"
+    auto_collected: false
+    props:
+      - field: item_id
+        type: string
+        required: true
+        description: "新发布资源条目 ID（虚构）"
+      - field: kind
+        type: string
+        required: true
+        description: "资源类型枚举：supply|demand|service"
+    owner: "trk-fict-owner-c"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: connect_request
+    description: "用户发起资源对接请求时上报"
+    trigger_timing: "对接请求提交成功"
+    page_location: "mini-program:connect"
+    auto_collected: false
+    props:
+      - field: item_id
+        type: string
+        required: true
+        description: "目标资源条目 ID（虚构）"
+    owner: "trk-fict-owner-c"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: event_view
+    description: "用户查看一条活动详情时上报"
+    trigger_timing: "活动详情页 onShow 且 event_id 有效"
+    page_location: "mini-program:event-detail"
+    auto_collected: false
+    props:
+      - field: event_id
+        type: string
+        required: true
+        description: "活动 ID（虚构）"
+    owner: "trk-fict-owner-d"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: event_register
+    description: "用户报名活动时上报"
+    trigger_timing: "报名提交成功"
+    page_location: "mini-program:event-register"
+    auto_collected: false
+    props:
+      - field: event_id
+        type: string
+        required: true
+        description: "活动 ID（虚构）"
+      - field: signup_state
+        type: string
+        required: true
+        description: "报名状态枚举：applied|waitlist|cancelled"
+    owner: "trk-fict-owner-d"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: event_checkin
+    description: "用户活动现场签到时上报"
+    trigger_timing: "签到校验通过"
+    page_location: "mini-program:event-checkin"
+    auto_collected: false
+    props:
+      - field: event_id
+        type: string
+        required: true
+        description: "活动 ID（虚构）"
+      - field: method
+        type: string
+        required: true
+        description: "签到方式枚举：qrcode|code"
+    owner: "trk-fict-owner-d"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: faq_ask
+    description: "用户向知识库提问时上报"
+    trigger_timing: "提问提交且返回检索结果"
+    page_location: "mini-program:faq"
+    auto_collected: false
+    props:
+      - field: question_len
+        type: integer
+        required: true
+        description: "问题文本字符数（不记录问题原文）"
+      - field: hit_faq
+        type: boolean
+        required: true
+        description: "是否命中知识库条目"
+    owner: "trk-fict-owner-e"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: faq_feedback
+    description: "用户对答案标记是否有用时上报"
+    trigger_timing: "用户点击有用/无用"
+    page_location: "mini-program:faq"
+    auto_collected: false
+    props:
+      - field: answer_id
+        type: string
+        required: true
+        description: "知识库答案 ID（虚构）"
+      - field: useful
+        type: boolean
+        required: true
+        description: "是否有用"
+    owner: "trk-fict-owner-e"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
+
+  - name: share
+    description: "用户分享内容时上报"
+    trigger_timing: "分享面板调用成功"
+    page_location: "mini-program:any"
+    auto_collected: false
+    props:
+      - field: page
+        type: string
+        required: true
+        description: "分享发起页面路径"
+      - field: target_type
+        type: string
+        required: true
+        description: "分享目标类型枚举：resource|event|faq|page"
+      - field: target_id
+        type: string
+        required: false
+        description: "分享目标 ID（虚构）"
+    owner: "trk-fict-owner-a"
+    reviewer: "data-steward-fict-01"
+    version: 1
+    status: active
