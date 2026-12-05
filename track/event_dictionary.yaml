@@ -9,11 +9,7 @@ events:
     trigger_timing: "App.onLaunch 完成且首屏渲染就绪"
     page_location: "app"
     auto_collected: true
-    props:
-      - field: launch_source
-        type: string
-        required: false
-        description: "启动来源标识（虚构渠道码），不含个人信息"
+    props: []
     owner: "trk-fict-owner-a"
     reviewer: "data-steward-fict-01"
     version: 1
@@ -24,15 +20,7 @@ events:
     trigger_timing: "页面 onShow 触发且页面可见"
     page_location: "mini-program:any"
     auto_collected: true
-    props:
-      - field: page
-        type: string
-        required: true
-        description: "页面路径，如 pages/home/index"
-      - field: from
-        type: string
-        required: false
-        description: "来源页面路径；允许 page 或 from 携带搜索关键词"
+    props: []
     owner: "trk-fict-owner-a"
     reviewer: "data-steward-fict-01"
     version: 1
@@ -54,11 +42,7 @@ events:
     trigger_timing: "申请表单校验通过并提交"
     page_location: "mini-program:apply"
     auto_collected: false
-    props:
-      - field: apply_channel
-        type: string
-        required: false
-        description: "申请渠道标识（虚构码）"
+    props: []
     owner: "trk-fict-owner-b"
     reviewer: "data-steward-fict-01"
     version: 1

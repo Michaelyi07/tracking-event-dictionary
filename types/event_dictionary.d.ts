@@ -16,24 +16,19 @@ export type TrackingEventName =
   | 'faq_feedback'
   | 'share';
 
-export interface TrackingEventPropsBase {
-  [key: string]: unknown;
-}
+// No index signature: unknown props (incl. personal-info fields) are rejected.
+export interface TrackingEventPropsBase {}
 
 export interface TrackingAppLaunchProps extends TrackingEventPropsBase {
-  launch_source?: string;
 }
 
 export interface TrackingPageViewProps extends TrackingEventPropsBase {
-  page: string;
-  from?: string;
 }
 
 export interface TrackingAuthSuccessProps extends TrackingEventPropsBase {
 }
 
 export interface TrackingAuthApplyProps extends TrackingEventPropsBase {
-  apply_channel?: string;
 }
 
 export interface TrackingResourceViewProps extends TrackingEventPropsBase {

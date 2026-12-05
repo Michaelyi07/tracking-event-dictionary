@@ -30,17 +30,20 @@ GATES = [
     ("AC3 字段名命中个人信息黑名单时生成脚本报错（测试）", [
         "test_ac3_blacklist_rejects_injected_personal_field",
         "test_ac3_blacklist_normalization",
+        "test_ac3_blacklist_variants_rejected",
+        "test_ac3_blacklist_non_snake_variants_detected",
         "test_ac3_search_keyword_explicitly_allowed",
     ]),
     ("EXTRA golden/审核版本/JSON Schema/确定性/隐私", [
         "test_golden_13_events_and_exact_props",
-        "test_review_and_version_monotonic",
+        "test_review_and_version_monotonic_via_cli",
         "test_json_schema_artifact_valid",
         "test_generator_deterministic",
         "test_no_personal_info_in_dictionary_text",
         "test_dts_type_declaration_enables_negative_check",
         "test_tsc_positive_compile_ok",
         "test_tsc_negative_type_check",
+        "test_tsc_rejects_extra_personal_prop",
     ]),
 ]
 

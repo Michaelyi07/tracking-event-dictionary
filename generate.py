@@ -32,9 +32,10 @@ OUT_JSON = ROOT / "schema" / "event_dictionary.schema.json"
 TS_TYPES = {"string": "string", "integer": "number", "number": "number", "boolean": "boolean"}
 
 
-def load_dictionary(path: Path) -> dict[str, Any]:
+def load_dictionary(path: Path, previous_path: Path | None = None) -> dict[str, Any]:
     doc = load(str(path))
-    errors = validate_dictionary(doc)
+    previous = load(str(previous_path)) if previous_path else None
+    errors = validate_dictionary(doc, previous=previous)
     if errors:
         msg = "\n".join(f"  - {e}" for e in errors)
         raise SystemExit(f"dictionary validation FAILED ({len(errors)} error(s)):\n{msg}")
@@ -89,7 +90,8 @@ def render_types(doc: dict[str, Any]) -> str:
     for i, name in enumerate(names):
         suffix = ";" if i == len(names) - 1 else ""
         lines.append(f"  | '{name}'{suffix}")
-    lines += ["", "export interface TrackingEventPropsBase {", "  [key: string]: unknown;", "}", ""]
+    lines += ["", "// No index signature: unknown props (incl. personal-info fields) are rejected.",
+              "export interface TrackingEventPropsBase {}", ""]
     for ev in doc["events"]:
         iface = f"Tracking{_to_camel(ev['name'])}Props"
         lines.append(f"export interface {iface} extends TrackingEventPropsBase {{")
@@ -163,22 +165,28 @@ def generate(doc: dict[str, Any]) -> dict[Path, str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dict", default=str(DEFAULT_DICT))
+    ap.add_argument("--previous", default=None,
+                    help="previous dictionary YAML; enables review+version-monotonic checks")
     ap.add_argument("--check", action="store_true", help="compare generated content with committed files")
+    ap.add_argument("--out-dir", default=None,
+                    help="write artifacts under this directory (default: repo root; tests use tmp to avoid mutating committed files)")
     args = ap.parse_args()
 
-    doc = load_dictionary(Path(args.dict))
+    doc = load_dictionary(Path(args.dict), Path(args.previous) if args.previous else None)
     outputs = generate(doc)
+    out_root = Path(args.out_dir).resolve() if args.out_dir else ROOT
     problems = []
     for path, content in outputs.items():
+        target = out_root / path.relative_to(ROOT)
         if args.check:
-            if not path.exists():
+            if not target.exists():
                 problems.append(f"missing generated file: {path.relative_to(ROOT)}")
-            elif path.read_text(encoding="utf-8") != content:
+            elif target.read_text(encoding="utf-8") != content:
                 problems.append(f"drift in {path.relative_to(ROOT)}: regenerate and commit")
         else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8", newline="\n")
-            print(f"wrote {path.relative_to(ROOT)}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8", newline="\n")
+            print(f"wrote {target.relative_to(out_root)}")
     if problems:
         for p in problems:
             print("ERROR:", p)

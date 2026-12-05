@@ -3,23 +3,13 @@
   "definitions": {
     "app_launch": {
       "additionalProperties": false,
-      "properties": {
-        "launch_source": {
-          "description": "启动来源标识（虚构渠道码），不含个人信息",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
     "auth_apply": {
       "additionalProperties": false,
-      "properties": {
-        "apply_channel": {
-          "description": "申请渠道标识（虚构码）",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -129,19 +119,8 @@
     },
     "page_view": {
       "additionalProperties": false,
-      "properties": {
-        "from": {
-          "description": "来源页面路径；允许 page 或 from 携带搜索关键词",
-          "type": "string"
-        },
-        "page": {
-          "description": "页面路径，如 pages/home/index",
-          "type": "string"
-        }
-      },
-      "required": [
-        "page"
-      ],
+      "properties": {},
+      "required": [],
       "type": "object"
     },
     "resource_publish": {

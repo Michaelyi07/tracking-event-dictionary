@@ -56,6 +56,22 @@ def normalize_field(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
 
+def blacklist_hit(field_name: str) -> str | None:
+    """Return the matched personal-info token, or None.
+
+    Substring matching over the normalized name catches variants such as
+    phone_number, customer_name, email_address and id-card-no, which exact
+    matching lets through. Explicitly allowlisted fields are exempt.
+    """
+    norm = normalize_field(field_name)
+    if norm in EXPLICIT_ALLOWLIST:
+        return None
+    for token in PERSONAL_INFO_BLACKLIST:
+        if token in norm:
+            return token
+    return None
+
+
 def validate_dictionary(doc: dict[str, Any], previous: dict[str, Any] | None = None) -> list[str]:
     """Return a list of errors; empty list means valid."""
     errors: list[str] = []
@@ -111,9 +127,11 @@ def validate_dictionary(doc: dict[str, Any], previous: dict[str, Any] | None = N
             if fname in prop_names:
                 errors.append(f"{plabel}: duplicate prop name '{fname}'")
             prop_names.add(fname)
-            norm = normalize_field(fname)
-            if norm in PERSONAL_INFO_BLACKLIST and norm not in EXPLICIT_ALLOWLIST:
-                errors.append(f"{plabel}: PERSONAL_INFO_BLACKLIST hit: '{fname}' normalizes to '{norm}'")
+            hit = blacklist_hit(fname)
+            if hit:
+                errors.append(
+                    f"{plabel}: PERSONAL_INFO_BLACKLIST hit: '{fname}' "
+                    f"(normalized '{normalize_field(fname)}' contains '{hit}')")
             if "type" in prop and prop["type"] not in ALLOWED_TYPES:
                 errors.append(f"{plabel}: unsupported type '{prop['type']}'")
             if "required" in prop and not isinstance(prop["required"], bool):

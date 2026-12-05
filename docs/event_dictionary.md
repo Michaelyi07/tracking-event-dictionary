@@ -26,18 +26,13 @@ All data fictional. Personal-information fields are forbidden; search keywords a
 
 status: active | version: 1
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| launch_source | string | no | 启动来源标识（虚构渠道码），不含个人信息 |
+_No properties._
 
 ### page_view
 
 status: active | version: 1
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| page | string | yes | 页面路径，如 pages/home/index |
-| from | string | no | 来源页面路径；允许 page 或 from 携带搜索关键词 |
+_No properties._
 
 ### auth_success
 
@@ -49,9 +44,7 @@ _No properties._
 
 status: active | version: 1
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| apply_channel | string | no | 申请渠道标识（虚构码） |
+_No properties._
 
 ### resource_view
 

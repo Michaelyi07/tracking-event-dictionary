@@ -43,9 +43,11 @@ No third-party SDK and no overseas egress is introduced.
 ## 口径说明
 
 - Field-name blacklist normalizes names by lowercasing and removing all
-  non-alphanumerics, so `phone_number`, `phone-number` and `PhoneNumber` all
-  collide with the blocked `phone` form. Search keyword fields
-  (`search_keyword`, `keyword`) are explicitly allowed.
+  non-alphanumerics, then applies substring matching: `phone_number`,
+  `customer_name`, `email_address` and `id-card-no` all collide with a blocked
+  token. Search keyword fields (`search_keyword`, `keyword`) are explicitly
+  allowlisted. Generated `.d.ts` has no index signature, so an undeclared
+  `phone` prop is also rejected by the TypeScript compiler (TS2353).
 - "Each event has a props schema" is satisfied even for events with no
   properties: `props: []` is a valid empty schema, and every prop entry carries
   field / type / required / description.
@@ -55,8 +57,8 @@ No third-party SDK and no overseas egress is introduced.
 - Generation is deterministic: event order follows the YAML, JSON keys are
   sorted, and all outputs end with a single newline. `--check` compares in
   memory against committed files rather than writing.
-- TypeScript compile-time validation is exercised for real: `typescript@5.6.3`
-  is a devDependency in `package.json`. The suite compiles a correctly typed
+- TypeScript compile-time validation is exercised for real: TypeScript version
+  5.6.3 is a devDependency in `package.json`. The suite compiles a correctly typed
   event (must succeed) and a wrong-typed one (`question_len` as string, must
   fail with TS2322). No skip / fallback path — CI installs the same devDependency
   and runs both checks. `node_modules/` is gitignored and never shipped.
